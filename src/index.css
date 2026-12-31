@@ -72,12 +72,13 @@ html {
 
 @keyframes tradeoff-highlight {
   0% {
-    box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.35);
-    border-color: var(--accent);
+    box-shadow: 0 0 0 0 rgba(29, 78, 216, 0);
   }
-  65% {
+  28% {
+    box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.22);
+  }
+  70% {
     box-shadow: 0 0 0 6px rgba(29, 78, 216, 0.08);
-    border-color: var(--accent);
   }
   100% {
     box-shadow: 0 0 0 0 rgba(29, 78, 216, 0);
@@ -85,7 +86,7 @@ html {
 }
 
 .tradeoff-pulse {
-  animation: tradeoff-highlight 1.8s ease-out;
+  animation: tradeoff-highlight 1.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes slide-progress-fill {
@@ -99,7 +100,27 @@ html {
 
 .slide-progress-bar {
   transform-origin: left center;
-  animation: slide-progress-fill var(--slide-duration, 3800ms) linear forwards;
+  animation: slide-progress-fill var(--slide-duration, 5500ms) linear forwards;
+}
+
+@keyframes caption-fade-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.caption-reveal {
+  animation: caption-fade-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Subtle optical damping on pure-white low-code screenshots inside the gallery stage */
+.stage-light-soften {
+  filter: brightness(0.96) contrast(0.99);
 }
 
 @keyframes ken-burns-slow {
@@ -107,18 +128,20 @@ html {
     transform: scale(1) translate3d(0, 0, 0);
   }
   to {
-    transform: scale(1.02) translate3d(0, 0, 0);
+    transform: scale(1.015) translate3d(0, 0, 0);
   }
 }
 
 .ken-burns-active {
   transform-origin: center top;
-  animation: ken-burns-slow 4.2s ease-out forwards;
+  animation: ken-burns-slow 5.5s ease-out forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .slide-progress-bar,
-  .ken-burns-active {
+  .caption-reveal,
+  .ken-burns-active,
+  .tradeoff-pulse {
     animation: none;
   }
 }

@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import {
   DossierTabId,
+  ENGINEERING_BETS,
+  EvidenceTarget,
   HOME_REPO_URL,
   PUBLIC_PROJECTS,
   PublicProject,
@@ -31,6 +33,8 @@ interface CommandAction {
 interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
+  onJumpToStance: () => void;
+  onJumpToEvidence: (target: EvidenceTarget) => void;
   onJumpToTheater: (projectId: PublicProject['id']) => void;
   onJumpToDossierTab: (
     projectId: PublicProject['id'],
@@ -74,6 +78,8 @@ const DOSSIER_TAB_META: {
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   isOpen,
   onClose,
+  onJumpToStance,
+  onJumpToEvidence,
   onJumpToTheater,
   onJumpToDossierTab,
   onJumpToMethodology,
@@ -83,14 +89,35 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const actions = useMemo<CommandAction[]>(() => {
+    const stanceActions: CommandAction[] = [
+      {
+        id: 'stance-overview',
+        group: '取舍立场',
+        label: '常见做法 vs 我的选择（对照带）',
+        sublabel: '4 组反差选择，回跳主舞台实拍帧或直达档案',
+        keywords: '取舍 立场 对比 常见做法 拒绝 赌注 认知',
+        icon: <Compass className="h-4 w-4 text-[var(--accent)]" />,
+        onExecute: () => onJumpToStance(),
+      },
+      ...ENGINEERING_BETS.map((bet) => ({
+        id: bet.id,
+        group: '拒绝清单',
+        label: `${bet.index}. ${bet.refusal}`,
+        sublabel: `${bet.fact} · ${bet.target.label}`,
+        keywords: `拒绝 立场 ${bet.refusal} ${bet.why} ${bet.fact}`,
+        icon: <ShieldAlert className="h-4 w-4 text-[var(--text-muted)]" />,
+        onExecute: () => onJumpToEvidence(bet.target),
+      })),
+    ];
+
     const theaterActions: CommandAction[] = PUBLIC_PROJECTS.map((p) => ({
       id: `theater-${p.id}`,
       group: '案例剧场',
-      label: `播放 ${p.name} 动态剧场`,
+      label: `跳至 ${p.name} 演示舞台`,
       sublabel: p.demoVideo
-        ? '实拍循环视频 + 6 帧分镜'
-        : '6 帧全幅自动轮播分镜',
-      keywords: `${p.name} ${p.category} ${p.tagline} 视频 演示 截图 theater`,
+        ? '7 段连续序列：实拍视频 + 6 帧高清分镜'
+        : '6 段连续序列：暖灰柔光高清分镜',
+      keywords: `${p.name} ${p.category} ${p.tagline} 视频 演示 截图 theater 轮播`,
       icon: <Play className="h-4 w-4 text-[var(--accent)]" />,
       onExecute: () => onJumpToTheater(p.id),
     }));
@@ -110,28 +137,28 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     const methodologyActions: CommandAction[] = [
       {
         id: 'method-both',
-        group: '分合方法论',
-        label: '分分合合 · 总览视图',
+        group: '边界接缝',
+        label: '边界接缝 · 总览视图',
         sublabel: '2 个公开节点 + 2 个待展开边界节点',
-        keywords: '方法论 分分合合 总览 架构 边界 协议',
+        keywords: '边界接缝 边界 接缝 总览 架构 协议 方法论 分合',
         icon: <Compass className="h-4 w-4 text-[var(--accent)]" />,
         onExecute: () => onJumpToMethodology('both'),
       },
       {
         id: 'method-merge',
-        group: '分合方法论',
-        label: '看「合」：协议接缝怎么串联',
+        group: '边界接缝',
+        label: '看接缝：协议如何串联',
         sublabel: '/v1/chat/completions · ACP · /api/v1 · corpus.jsonl',
-        keywords: '合 串联 协议 acp api corpus',
+        keywords: '接缝 合 串联 协议 acp api corpus',
         icon: <Compass className="h-4 w-4 text-[var(--text-muted)]" />,
         onExecute: () => onJumpToMethodology('merge'),
       },
       {
         id: 'method-split',
-        group: '分合方法论',
-        label: '看「分」：职责为何必须解耦',
+        group: '边界接缝',
+        label: '看边界：职责为何解耦',
         sublabel: '各守边界、禁止区与独立演进线',
-        keywords: '分 解耦 边界 禁止区 独立',
+        keywords: '边界 分 解耦 禁止区 独立',
         icon: <Compass className="h-4 w-4 text-[var(--text-muted)]" />,
         onExecute: () => onJumpToMethodology('split'),
       },
@@ -180,12 +207,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     ];
 
     return [
+      ...stanceActions,
       ...theaterActions,
       ...dossierActions,
       ...methodologyActions,
       ...systemActions,
     ];
-  }, [onJumpToTheater, onJumpToDossierTab, onJumpToMethodology]);
+  }, [
+    onJumpToStance,
+    onJumpToEvidence,
+    onJumpToTheater,
+    onJumpToDossierTab,
+    onJumpToMethodology,
+  ]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -255,7 +289,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索动态剧场、工程档案标签、分合方法论…"
+            placeholder="搜索动态剧场、工程档案标签、边界接缝…"
             className="w-full bg-transparent text-sm text-[var(--text-ink)] placeholder:text-[var(--text-muted)] outline-none"
           />
           <button

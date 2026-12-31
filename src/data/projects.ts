@@ -149,6 +149,37 @@ export interface SplitMergePrinciple {
   targetTab: DossierTabId;
 }
 
+export type EvidenceTarget =
+  | {
+      kind: 'frame';
+      projectId: PublicProject['id'];
+      frameIndex: number;
+      label: string;
+    }
+  | {
+      kind: 'dossier';
+      projectId: PublicProject['id'];
+      tab: DossierTabId;
+      label: string;
+    };
+
+export interface ContrastChoice {
+  id: string;
+  common: string;
+  chosen: string;
+  proofFact: string;
+  target: EvidenceTarget;
+}
+
+export interface EngineeringBet {
+  id: string;
+  index: string;
+  refusal: string;
+  why: string;
+  fact: string;
+  target: EvidenceTarget;
+}
+
 export const HOME_REPO_URL = 'https://github.com/371684029/oh-my-home';
 
 export const PUBLIC_PROJECTS: PublicProject[] = [
@@ -889,3 +920,110 @@ export const SPLIT_MERGE_PRINCIPLES: SplitMergePrinciple[] = [
     targetTab: 'evolution',
   },
 ];
+
+export const CONTRAST_CHOICES: ContrastChoice[] = [
+  {
+    id: 'contrast-protocol',
+    common: '写死各家厂商私有 SDK 与流解析',
+    chosen: '守住开放协议接缝，随时替换零件',
+    proofFact: 'oh-my-cursor · ACP 6 内核 · /api/v1',
+    target: {
+      kind: 'dossier',
+      projectId: 'oh-my-cursor',
+      tab: 'architecture',
+      label: '看 ACP 拓扑',
+    },
+  },
+  {
+    id: 'contrast-routing',
+    common: '把 Diff、终端、日志塞进抽屉，让 AI 抢占输入',
+    chosen: '外置独立路由，2 秒人工优先不抢草稿',
+    proofFact: 'oh-my-cursor · /diff · 409 human_active',
+    target: {
+      kind: 'frame',
+      projectId: 'oh-my-cursor',
+      frameIndex: 3,
+      label: '看 /diff 实拍',
+    },
+  },
+  {
+    id: 'contrast-schema',
+    common: '靠 eval 动态执行或堆黑盒代码赶出低代码',
+    chosen: '唯一 JSON Schema + 自研受限解释器',
+    proofFact: 'oh-my-decode-vue · 0 eval · 0 as any',
+    target: {
+      kind: 'dossier',
+      projectId: 'oh-my-decode-vue',
+      tab: 'boundaries',
+      label: '看红绿线',
+    },
+  },
+  {
+    id: 'contrast-roundtrip',
+    common: '单向导出代码，改完即与平台彻底断联',
+    chosen: '自描述可往返，顺手沉淀双记录语料',
+    proofFact: 'oh-my-decode-vue · @lowcode-material · corpus.jsonl',
+    target: {
+      kind: 'frame',
+      projectId: 'oh-my-decode-vue',
+      frameIndex: 4,
+      label: '看语料实拍',
+    },
+  },
+];
+
+export const ENGINEERING_BETS: EngineeringBet[] = [
+  {
+    id: 'bet-no-ide',
+    index: '01',
+    refusal: '拒绝重做第二套浏览器 IDE',
+    why: '不替代编辑器逐行写码，冻结多仓库扩张，只把派活、计划、对比、终端与快照做顺。',
+    fact: 'oh-my-cursor · 禁止区 / 冻结区硬约定',
+    target: {
+      kind: 'dossier',
+      projectId: 'oh-my-cursor',
+      tab: 'boundaries',
+      label: '看禁止区',
+    },
+  },
+  {
+    id: 'bet-no-hijack',
+    index: '02',
+    refusal: '拒绝 AI 越界接管与公网暴露',
+    why: '默认只听本机回环地址，人类在输入舱编辑 2 秒内上游不传 force: true 一律拒绝覆盖。',
+    fact: 'oh-my-cursor · 127.0.0.1:38787 · 0600',
+    target: {
+      kind: 'frame',
+      projectId: 'oh-my-cursor',
+      frameIndex: 2,
+      label: '看输入舱实拍',
+    },
+  },
+  {
+    id: 'bet-no-parallel-truth',
+    index: '03',
+    refusal: '拒绝并行真相与后端越界',
+    why: '严守纯前端定位，不生成黑盒后端代码，不允许脱离 Schema 的第二套配置模型。',
+    fact: 'oh-my-decode-vue · R01 / R05 架构红线',
+    target: {
+      kind: 'frame',
+      projectId: 'oh-my-decode-vue',
+      frameIndex: 2,
+      label: '看纯预览实拍',
+    },
+  },
+  {
+    id: 'bet-no-blackbox',
+    index: '04',
+    refusal: '拒绝一次性黑盒与隐形技术债',
+    why: '一万三千行源码零动态执行与宽松类型，公开登记规范漂移并逐项测试清零。',
+    fact: 'oh-my-decode-vue · 13,205 行 · 40 单测',
+    target: {
+      kind: 'dossier',
+      projectId: 'oh-my-decode-vue',
+      tab: 'evolution',
+      label: '看自审闭环',
+    },
+  },
+];
+

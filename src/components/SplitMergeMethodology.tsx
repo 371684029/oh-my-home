@@ -86,8 +86,19 @@ export const SplitMergeMethodology: React.FC<SplitMergeMethodologyProps> = ({
             边界红线：{node.refuses}
           </div>
         ) : (
-          <div className="border-t border-[var(--border-hairline)] pt-2.5 font-mono text-[11px] text-[var(--text-muted)]">
-            {node.seamLabel}
+          <div className="border-t border-[var(--border-hairline)] pt-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+            {node.seamLabel.includes('：') ? (
+              <div className="flex flex-wrap items-baseline gap-x-1 gap-y-0.5">
+                <span className="whitespace-nowrap shrink-0">
+                  {node.seamLabel.split('：')[0]}：
+                </span>
+                <span className="font-mono break-all sm:break-normal">
+                  {node.seamLabel.split('：').slice(1).join('：')}
+                </span>
+              </div>
+            ) : (
+              <span className="font-mono">{node.seamLabel}</span>
+            )}
           </div>
         )}
       </button>
@@ -103,15 +114,15 @@ export const SplitMergeMethodology: React.FC<SplitMergeMethodologyProps> = ({
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-2">
           <p className="text-xs font-medium text-[var(--text-muted)]">
-            方法论与认知 · 四个项目的定位与联系
+            边界接缝 · 四个项目的定位与联系
           </p>
-          <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-ink)] md:text-3xl">
-            不是一个大单体，而是「分分合合」的四块积木
+          <h2 className="text-balance text-2xl font-semibold tracking-tight text-[var(--text-ink)] md:text-3xl">
+            不是一个大单体，而是边界清晰的四块积木
           </h2>
           <p className="max-w-[66ch] text-sm leading-relaxed text-[var(--text-secondary)]">
-            本版只展示了两个公开可验证的仓库，但从顶层方法论看，四套工具始终遵循同一条规律：
+            本版只展开两个公开可验证的仓库，但四套工具始终遵循同一条规律：
             <strong className="font-semibold text-[var(--text-ink)]">
-              运行时与职责坚决「分」开，开放协议与自描述产物随时可「合」
+              运行时与职责划清边界，开放协议与自描述产物随时接缝协作
             </strong>
             。切换下方视角，一眼看清接缝与边界。
           </p>
@@ -119,7 +130,7 @@ export const SplitMergeMethodology: React.FC<SplitMergeMethodologyProps> = ({
 
         <div
           role="group"
-          aria-label="切换分分合合观察视角"
+          aria-label="切换边界与接缝观察视角"
           className="flex max-w-full flex-wrap items-center gap-1 rounded-lg bg-[var(--bg-muted)] p-1 sm:inline-flex sm:w-fit sm:shrink-0 sm:flex-nowrap"
         >
           <button
@@ -132,7 +143,7 @@ export const SplitMergeMethodology: React.FC<SplitMergeMethodologyProps> = ({
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-ink)]'
             }`}
           >
-            总览 · 分合一体
+            总览 · 边界与接缝
           </button>
           <button
             type="button"
@@ -145,7 +156,7 @@ export const SplitMergeMethodology: React.FC<SplitMergeMethodologyProps> = ({
             }`}
           >
             <Link2 className="h-3.5 w-3.5 shrink-0" />
-            <span>看「合」：怎么串联</span>
+            <span>看接缝：怎么串联</span>
           </button>
           <button
             type="button"
@@ -158,7 +169,7 @@ export const SplitMergeMethodology: React.FC<SplitMergeMethodologyProps> = ({
             }`}
           >
             <Scissors className="h-3.5 w-3.5 shrink-0" />
-            <span>看「分」：为何解耦</span>
+            <span>看边界：为何解耦</span>
           </button>
         </div>
       </div>

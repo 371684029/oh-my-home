@@ -2,12 +2,20 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import {
   DossierTabId,
+  EvidenceTarget,
   HOME_REPO_URL,
   PUBLIC_PROJECTS,
   PublicProject,
 } from './data/projects';
-import { HeroDualStage } from './components/HeroDualStage';
-import { CaseTheater } from './components/CaseTheater';
+import { EngineeringStance } from './components/EngineeringStance';
+import {
+  HeroTheaterStage,
+  TheaterFocusRequest,
+} from './components/HeroTheaterStage';
+import {
+  BreadcrumbItem,
+  SectionBreadcrumb,
+} from './components/SectionBreadcrumb';
 import { ProjectDossier } from './components/ProjectDossier';
 import {
   MethodologyViewMode,
@@ -18,6 +26,14 @@ import {
   ProjectLightbox,
 } from './components/ProjectLightbox';
 import { CommandPalette } from './components/CommandPalette';
+
+const BREADCRUMB_ITEMS: BreadcrumbItem[] = [
+  { id: 'stage-oh-my-cursor', index: '01', label: 'cursor' },
+  { id: 'stage-oh-my-decode-vue', index: '02', label: 'decode' },
+  { id: 'stance', label: '取舍立场' },
+  { id: 'dossiers', label: '工程档案' },
+  { id: 'methodology', label: '边界接缝' },
+];
 
 export function App() {
   const [dossierTabs, setDossierTabs] = useState<
@@ -34,6 +50,8 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [methodologyMode, setMethodologyMode] =
     useState<MethodologyViewMode>('both');
+  const [theaterFocusRequest, setTheaterFocusRequest] =
+    useState<TheaterFocusRequest | null>(null);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -70,10 +88,42 @@ export function App() {
   };
 
   const handleJumpToTheater = (projectId: PublicProject['id']) => {
-    const target =
-      document.getElementById(`theater-${projectId}`) ??
-      document.getElementById('theater');
-    target?.scrollIntoView({ behavior: 'smooth' });
+    const project = PUBLIC_PROJECTS.find((p) => p.id === projectId);
+    setTheaterFocusRequest({
+      projectId,
+      mode: project?.demoVideo ? 'video' : 'slides',
+      frameIndex: 0,
+      seq: Date.now(),
+    });
+    window.setTimeout(() => {
+      document
+        .getElementById(`stage-${projectId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
+  };
+
+  const handleJumpToStance = () => {
+    document
+      .getElementById('stance')
+      ?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleJumpToEvidence = (target: EvidenceTarget) => {
+    if (target.kind === 'dossier') {
+      handleJumpToDossierTab(target.projectId, target.tab);
+      return;
+    }
+    setTheaterFocusRequest({
+      projectId: target.projectId,
+      mode: 'slides',
+      frameIndex: target.frameIndex,
+      seq: Date.now(),
+    });
+    window.setTimeout(() => {
+      document
+        .getElementById(`stage-${target.projectId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
   };
 
   const handleJumpToMethodology = (mode?: MethodologyViewMode) => {
@@ -117,22 +167,22 @@ export function App() {
               案例剧场
             </a>
             <a
+              href="#stance"
+              className="transition-colors hover:text-[var(--text-ink)] whitespace-nowrap shrink-0"
+            >
+              取舍立场
+            </a>
+            <a
               href="#dossiers"
               className="transition-colors hover:text-[var(--text-ink)] whitespace-nowrap shrink-0"
             >
               工程档案
             </a>
             <a
-              href="#comparison"
-              className="transition-colors hover:text-[var(--text-ink)] whitespace-nowrap shrink-0"
-            >
-              横向对照
-            </a>
-            <a
               href="#methodology"
               className="transition-colors hover:text-[var(--text-ink)] whitespace-nowrap shrink-0"
             >
-              分合方法论
+              边界接缝
             </a>
           </nav>
 
@@ -150,24 +200,23 @@ export function App() {
         </div>
       </header>
 
+      <SectionBreadcrumb items={BREADCRUMB_ITEMS} />
+
       <main id="top">
-        {/* Dual-Flagship Hero with Live Video + Auto Slide Stage + Verified Proof Strip */}
-        <HeroDualStage
+        {/* Act 1: Unified Double-Buffered Hero + Real Media Theater Stage */}
+        <HeroTheaterStage
           projects={PUBLIC_PROJECTS}
+          focusRequest={theaterFocusRequest}
+          lightboxOpen={lightboxGallery !== null}
           onOpenPalette={() => setPaletteOpen(true)}
-          onJumpToDossier={(projectId) =>
-            handleJumpToDossierTab(projectId, 'overview')
+          onOpenGallery={handleOpenGallery}
+          onJumpToDossier={(projectId, tab = 'architecture') =>
+            handleJumpToDossierTab(projectId, tab)
           }
         />
 
-        {/* Full-Width Real Media Case Theater */}
-        <CaseTheater
-          projects={PUBLIC_PROJECTS}
-          onOpenGallery={handleOpenGallery}
-          onJumpToDossier={(projectId) =>
-            handleJumpToDossierTab(projectId, 'architecture')
-          }
-        />
+        {/* Act 2: Minimal Contrast Ledger + Four Balanced Refusal Bets */}
+        <EngineeringStance onJumpToEvidence={handleJumpToEvidence} />
 
         {/* Interactive 4-Tab Engineering Dossiers */}
         <section
@@ -338,7 +387,7 @@ export function App() {
               oh-my-home
             </span>
             <span aria-hidden="true">·</span>
-            <span>公开项目实拍与「分分合合」工程方法论</span>
+            <span>公开项目实拍与「边界接缝」工程视角</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
             {PUBLIC_PROJECTS.map((project) => (
@@ -383,6 +432,8 @@ export function App() {
       <CommandPalette
         isOpen={paletteOpen}
         onClose={() => setPaletteOpen(false)}
+        onJumpToStance={handleJumpToStance}
+        onJumpToEvidence={handleJumpToEvidence}
         onJumpToTheater={handleJumpToTheater}
         onJumpToDossierTab={handleJumpToDossierTab}
         onJumpToMethodology={handleJumpToMethodology}
