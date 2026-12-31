@@ -2,14 +2,20 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Compass,
+  GitBranch,
+  Layers,
+  LayoutGrid,
   Play,
   Search,
+  ShieldAlert,
   X,
 } from 'lucide-react';
 import {
+  DossierTabId,
   HOME_REPO_URL,
-  METHODOLOGY_ITEMS,
-  PROJECTS,
+  PUBLIC_PROJECTS,
+  PublicProject,
+  SPLIT_MERGE_PRINCIPLES,
 } from '../data/projects';
 
 interface CommandAction {
@@ -25,16 +31,51 @@ interface CommandAction {
 interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
-  onJumpToDemo: (projectId: string) => void;
-  onJumpToProject: (projectId: string) => void;
-  onJumpToMethodology: () => void;
+  onJumpToTheater: (projectId: PublicProject['id']) => void;
+  onJumpToDossierTab: (
+    projectId: PublicProject['id'],
+    tab: DossierTabId
+  ) => void;
+  onJumpToMethodology: (mode?: 'both' | 'merge' | 'split') => void;
 }
+
+const DOSSIER_TAB_META: {
+  id: DossierTabId;
+  label: string;
+  keywords: string;
+  icon: React.ReactNode;
+}[] = [
+  {
+    id: 'overview',
+    label: '概览与指标',
+    keywords: 'overview 指标 行数 能力',
+    icon: <LayoutGrid className="h-4 w-4 text-[var(--text-muted)]" />,
+  },
+  {
+    id: 'architecture',
+    label: '架构与交互',
+    keywords: 'architecture ascii 拓扑 协议 路由',
+    icon: <Layers className="h-4 w-4 text-[var(--text-muted)]" />,
+  },
+  {
+    id: 'boundaries',
+    label: '红绿线与安全',
+    keywords: 'boundaries 红线 绿线 禁止区 安全',
+    icon: <ShieldAlert className="h-4 w-4 text-[var(--text-muted)]" />,
+  },
+  {
+    id: 'evolution',
+    label: '演进与自审',
+    keywords: 'evolution 里程碑 审计 audit 命令 quickstart',
+    icon: <GitBranch className="h-4 w-4 text-[var(--text-muted)]" />,
+  },
+];
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   isOpen,
   onClose,
-  onJumpToDemo,
-  onJumpToProject,
+  onJumpToTheater,
+  onJumpToDossierTab,
   onJumpToMethodology,
 }) => {
   const [query, setQuery] = useState('');
@@ -42,43 +83,91 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const actions = useMemo<CommandAction[]>(() => {
-    const projectDemoActions: CommandAction[] = PROJECTS.map((p) => ({
-      id: `demo-${p.id}`,
-      group: '案例实拍',
-      label: `查看 ${p.name} 案例实拍`,
-      sublabel: p.category,
-      keywords: `${p.name} ${p.category} ${p.tagline} demo 演示`,
+    const theaterActions: CommandAction[] = PUBLIC_PROJECTS.map((p) => ({
+      id: `theater-${p.id}`,
+      group: '案例剧场',
+      label: `播放 ${p.name} 动态剧场`,
+      sublabel: p.demoVideo
+        ? '实拍循环视频 + 6 帧分镜'
+        : '6 帧全幅自动轮播分镜',
+      keywords: `${p.name} ${p.category} ${p.tagline} 视频 演示 截图 theater`,
       icon: <Play className="h-4 w-4 text-[var(--accent)]" />,
-      onExecute: () => onJumpToDemo(p.id),
+      onExecute: () => onJumpToTheater(p.id),
     }));
 
-    const projectDetailActions: CommandAction[] = PROJECTS.map((p) => ({
-      id: `proj-${p.id}`,
-      group: '项目详情',
-      label: p.name,
-      sublabel: `${p.visibilityLabel} · ${p.tagline}`,
-      keywords: `${p.name} ${p.tagline} ${p.visibilityLabel} 详情 仓库`,
-      icon: <Compass className="h-4 w-4 text-[var(--text-muted)]" />,
-      onExecute: () => onJumpToProject(p.id),
-    }));
+    const dossierActions: CommandAction[] = PUBLIC_PROJECTS.flatMap((p) =>
+      DOSSIER_TAB_META.map((tab) => ({
+        id: `dossier-${p.id}-${tab.id}`,
+        group: '工程档案',
+        label: `${p.name} · ${tab.label}`,
+        sublabel: `${p.versionBadge} · ${p.category}`,
+        keywords: `${p.name} ${p.versionBadge} ${tab.label} ${tab.keywords} 档案`,
+        icon: tab.icon,
+        onExecute: () => onJumpToDossierTab(p.id, tab.id),
+      }))
+    );
 
-    const methodologyActions: CommandAction[] = METHODOLOGY_ITEMS.map((m) => ({
-      id: `meth-${m.id}`,
-      group: '工程方法论',
-      label: `${m.index}. ${m.title}`,
-      sublabel: m.summary,
-      keywords: `${m.title} ${m.summary} 方法论 原则`,
-      icon: <Compass className="h-4 w-4 text-[var(--text-muted)]" />,
-      onExecute: onJumpToMethodology,
-    }));
+    const methodologyActions: CommandAction[] = [
+      {
+        id: 'method-both',
+        group: '分合方法论',
+        label: '分分合合 · 总览视图',
+        sublabel: '2 个公开节点 + 2 个待展开边界节点',
+        keywords: '方法论 分分合合 总览 架构 边界 协议',
+        icon: <Compass className="h-4 w-4 text-[var(--accent)]" />,
+        onExecute: () => onJumpToMethodology('both'),
+      },
+      {
+        id: 'method-merge',
+        group: '分合方法论',
+        label: '看「合」：协议接缝怎么串联',
+        sublabel: '/v1/chat/completions · ACP · /api/v1 · corpus.jsonl',
+        keywords: '合 串联 协议 acp api corpus',
+        icon: <Compass className="h-4 w-4 text-[var(--text-muted)]" />,
+        onExecute: () => onJumpToMethodology('merge'),
+      },
+      {
+        id: 'method-split',
+        group: '分合方法论',
+        label: '看「分」：职责为何必须解耦',
+        sublabel: '各守边界、禁止区与独立演进线',
+        keywords: '分 解耦 边界 禁止区 独立',
+        icon: <Compass className="h-4 w-4 text-[var(--text-muted)]" />,
+        onExecute: () => onJumpToMethodology('split'),
+      },
+      ...SPLIT_MERGE_PRINCIPLES.map((m) => ({
+        id: `principle-${m.id}`,
+        group: '工程原则',
+        label: `${m.index}. ${m.title}`,
+        sublabel: m.modeLabel,
+        keywords: `${m.modeLabel} ${m.title} ${m.thesis} ${m.targetProjectId}`,
+        icon: <Compass className="h-4 w-4 text-[var(--text-muted)]" />,
+        onExecute: () => onJumpToDossierTab(m.targetProjectId, m.targetTab),
+      })),
+    ];
 
     const systemActions: CommandAction[] = [
+      ...PUBLIC_PROJECTS.map((p) => ({
+        id: `repo-${p.id}`,
+        group: 'GitHub',
+        label: `打开 ${p.name} 仓库`,
+        sublabel: p.repoShort,
+        keywords: `github repo 仓库 源码 ${p.name}`,
+        icon: <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" />,
+        onExecute: () => {
+          const link = document.createElement('a');
+          link.href = p.repoUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.click();
+        },
+      })),
       {
-        id: 'open-github',
-        group: '快捷操作',
-        label: '打开 oh-my-home GitHub 仓库',
+        id: 'open-home-github',
+        group: 'GitHub',
+        label: '打开 oh-my-home 官网仓库',
         sublabel: HOME_REPO_URL,
-        keywords: 'github repo 仓库 源码',
+        keywords: 'github home 官网 源码',
         icon: <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" />,
         onExecute: () => {
           const link = document.createElement('a');
@@ -91,12 +180,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     ];
 
     return [
-      ...projectDemoActions,
-      ...projectDetailActions,
+      ...theaterActions,
+      ...dossierActions,
       ...methodologyActions,
       ...systemActions,
     ];
-  }, [onJumpToDemo, onJumpToProject, onJumpToMethodology]);
+  }, [onJumpToTheater, onJumpToDossierTab, onJumpToMethodology]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -148,7 +237,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-4 pt-[12vh] backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-4 pt-[10vh] backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="快捷命令面板"
@@ -166,7 +255,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索项目、交互演练或工程方法论…"
+            placeholder="搜索动态剧场、工程档案标签、分合方法论…"
             className="w-full bg-transparent text-sm text-[var(--text-ink)] placeholder:text-[var(--text-muted)] outline-none"
           />
           <button
@@ -179,10 +268,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           </button>
         </div>
 
-        <div className="max-h-[55vh] overflow-y-auto p-2">
+        <div className="max-h-[58vh] overflow-y-auto p-2">
           {filtered.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-[var(--text-muted)]">
-              未找到匹配项，试试输入项目名或“方法论”。
+              未找到匹配项，试试输入“红绿线”、“架构”、“自审”或“分合”。
             </div>
           ) : (
             filtered.map((item, idx) => {
